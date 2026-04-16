@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Game Test</title>
+</head>
+<body>
+
+<h2>Open console (F12)</h2>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+  const socket = io("http://localhost:5000");
+
+  const roomId = "room1";
+  const user1 = "player1";
+  const user2 = "player2";
+
+  socket.on("connect", () => {
+    console.log("Connected:", socket.id);
+
+    // Create room
+    socket.emit("createRoom", { roomId, userId: user1 });
+
+    // Join second player after 1 sec
+    setTimeout(() => {
+      socket.emit("joinRoom", { roomId, userId: user2 });
+    }, 1000);
+
+    // Start game after 2 sec
+    setTimeout(() => {
+      socket.emit("startGame", { roomId, players: [user1, user2] });
+    }, 2000);
+
+    // Make moves
+    setTimeout(() => {
+      socket.emit("makeMove", { roomId, userId: user1, position: 0 });
+    }, 3000);
+
+    setTimeout(() => {
+      socket.emit("makeMove", { roomId, userId: user2, position: 1 });
+    }, 4000);
+
+    setTimeout(() => {
+      socket.emit("makeMove", { roomId, userId: user1, position: 4 });
+    }, 5000);
+
+    setTimeout(() => {
+      socket.emit("makeMove", { roomId, userId: user2, position: 2 });
+    }, 6000);
+
+    setTimeout(() => {
+      socket.emit("makeMove", { roomId, userId: user1, position: 8 });
+    }, 7000);
+  });
+
+  socket.on("gameStarted", (game) => {
+    console.log("🎮 Game Started:", game);
+  });
+
+  socket.on("gameUpdate", (game) => {
+    console.log("♻️ Game Update:", game);
+  });
+
+  socket.on("error", (err) => {
+    console.error("❌ Error:", err);
+  });
+</script>
+
+</body>
+</html>
